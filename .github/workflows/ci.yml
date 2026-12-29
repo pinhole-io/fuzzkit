@@ -22,4 +22,5 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y mold
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: bash scripts/check-max-lines.sh
       - run: cargo test --locked

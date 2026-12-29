@@ -17,5 +17,6 @@ The crate has no dependencies. A fuzz package pins one git revision.
 ```bash
 cargo fmt --check
 cargo clippy --locked --all-targets -- -D warnings
+bash scripts/check-max-lines.sh
 cargo test --locked
 ```

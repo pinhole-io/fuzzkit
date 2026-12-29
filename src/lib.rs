@@ -63,13 +63,23 @@ where
     Enc: FnOnce(&T) -> Result<Vec<u8>, E>,
     Dec: FnOnce(&[u8]) -> Result<T, E>,
 {
-    let encoded = match encode(value) {
-        Ok(encoded) => encoded,
-        Err(err) => panic!("encode failed: {err:?}"),
+    let encoded = encode(value);
+    assert!(
+        encoded.is_ok(),
+        "encode failed: {:?}",
+        encoded.as_ref().err()
+    );
+    let Ok(encoded) = encoded else {
+        return;
     };
-    let decoded = match decode(&encoded) {
-        Ok(decoded) => decoded,
-        Err(err) => panic!("decode failed: {err:?}"),
+    let decoded = decode(&encoded);
+    assert!(
+        decoded.is_ok(),
+        "decode failed: {:?}",
+        decoded.as_ref().err()
+    );
+    let Ok(decoded) = decoded else {
+        return;
     };
     assert_eq!(&decoded, value);
 }
@@ -128,13 +138,18 @@ impl ScratchDir {
         static DIR: OnceLock<PathBuf> = OnceLock::new();
         let path = DIR.get_or_init(|| {
             let path = std::env::temp_dir().join(format!("fuzzkit-{}", std::process::id()));
-            if let Err(err) = std::fs::create_dir_all(&path) {
-                panic!("scratch dir: {err}");
-            }
-            match path.canonicalize() {
-                Ok(path) => path,
-                Err(err) => panic!("canonical scratch dir: {err}"),
-            }
+            let created = std::fs::create_dir_all(&path);
+            assert!(created.is_ok(), "scratch dir: {:?}", created.as_ref().err());
+            let canon = path.canonicalize();
+            assert!(
+                canon.is_ok(),
+                "canonical scratch dir: {:?}",
+                canon.as_ref().err()
+            );
+            let Ok(path) = canon else {
+                return path;
+            };
+            path
         });
         Self { path: path.clone() }
     }
