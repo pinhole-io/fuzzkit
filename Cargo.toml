@@ -1,0 +1,28 @@
+[package]
+name = "fuzzkit"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+rust-version = "1.100"
+publish = false
+description = "Shared helpers for cargo-fuzz targets"
+repository = "https://github.com/pinhole-io/fuzzkit"
+readme = "README.md"
+
+[lints.clippy]
+expect_used = "warn"
+unwrap_used = "warn"
+
+[profile.dev]
+debug = "limited"
+split-debuginfo = "unpacked"
+
+[profile.dev.package."*"]
+opt-level = 1
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+debug = "line-tables-only"
+strip = "symbols"
+overflow-checks = true
